@@ -1,0 +1,15 @@
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--accent);
+  padding: 1.5rem 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+a {
+  font: 600 2rem var(--display);
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  color: var(--ink);
+}

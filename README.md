@@ -1,59 +1,52 @@
-# Webapp
+# Premium Ecommerce · Webapp
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.34.
+Angular 21 storefront for Premium Ecommerce. The home route shows a searchable catalog from the NestJS API. Start the backend on localhost:3000 before opening the storefront.
 
-## Development server
+## Run locally
 
-To start a local development server, run:
+Use Node.js 24 and npm 11.17.0, the npm version pinned in [package.json](package.json). Run these commands from the directory containing this README so npm uses the webapp lockfile.
 
-```bash
-ng serve
+```sh
+npm ci
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open [localhost:4200](http://localhost:4200/). The heading should read **Hello, webapp**. Changes to the source trigger a rebuild. If the port is busy, run `npm start -- --port 4300`.
 
-## Code scaffolding
+HttpClient uses the local backend by default. An unavailable API displays a separate error.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Test and preview the production build
 
-```bash
-ng generate component component-name
+```sh
+npm test -- --watch=false
+npm run build
+npm run serve:ssr:webapp
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+The test command runs Vitest once. The production build generates browser assets in `dist/webapp/browser/` and a Node server in `dist/webapp/server/`. Open [localhost:4000](http://localhost:4000/) after starting the compiled server. Set `PORT` to change its listening port. Rebuild after source changes before previewing again.
 
-```bash
-ng generate --help
-```
+For interactive testing use `npm test`. To rebuild development output without starting a web server, use `npm run watch`.
 
-## Building
+## Where to make changes
 
-To build the project run:
+| File | Responsibility |
+| --- | --- |
+| [app.ts](src/app/app.ts) and [app.html](src/app/app.html) | Storefront shell |
+| [app.scss](src/app/app.scss) and [styles.scss](src/styles.scss) | Component and global styles |
+| [app.routes.ts](src/app/app.routes.ts) | Lazy-loaded collection route |
+| [app.routes.server.ts](src/app/app.routes.server.ts) | Rendering strategy for each route |
+| [app.config.ts](src/app/app.config.ts) | Router, hydration and event replay |
+| [server.ts](src/server.ts) | Express server for the compiled app |
+| [app.spec.ts](src/app/app.spec.ts) | HTTP, search, empty and error state tests |
 
-```bash
-ng build
-```
+## Rendering and deployment
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Angular renders the collection on each server request. Other routes default to client rendering. The Node server allows localhost and 127.0.0.1 for local previews. Configure trusted deployment hosts before release. When adding dynamic product URLs, choose request-time rendering or supply the route parameters during prerendering. Keep browser-only code out of the server render path.
 
-## Running unit tests
+The Dockerfile and Nginx configuration are empty placeholders. Use the Node preview command above to verify the built app.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+## Storefront roadmap
 
-```bash
-ng test
-```
+The [Figma Make mockup](https://www.figma.com/make/CMctBoQ9wAxxGw43nRlGFL/Premium-Ecommerce-Website) covers home, product detail, cart, checkout and profile. The preview uses PrimeNG 21 with Aura, PrimeIcons, SCSS and locally bundled fonts. Fabric graphics and USD formatting are provisional. Prices come from the API.
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The Catalog service calls GET /api/v1/products. Override API_BASE in the application providers for a different API origin. Search currently filters the returned collection locally. Color and size selection and guest checkout are pending. When the API is ready, connect through NestJS using separate DEV and QA endpoints. Keep database credentials and other secrets out of browser code.

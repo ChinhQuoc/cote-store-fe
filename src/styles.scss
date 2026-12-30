@@ -1,1 +1,28 @@
-/* You can add global styles to this file, and also import other style files */
+@import 'primeicons/primeicons.css';
+@import '@fontsource-variable/inter/index.css';
+@import '@fontsource-variable/playfair-display/index.css';
+:root {
+  --paper: #fafaf8;
+  --ink: #0a0a0a;
+  --muted: #6b6b6b;
+  --accent: #c9a96e;
+  --surface: #f4f3f0;
+  --radius: 2px;
+  --display: 'Playfair Display Variable', serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto 4rem;
+  width: min(90%, 1250px);
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    1rem 'Inter Variable',
+    sans-serif;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}

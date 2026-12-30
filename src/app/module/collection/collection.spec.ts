@@ -12,7 +12,7 @@ describe('Collection', () => {
     fixture.detectChanges();
     const request = TestBed.inject(HttpTestingController).expectOne({
       method: 'GET',
-      url: 'http://localhost:3000/api/v1/products',
+      url: '/api/v1/products',
     });
     return { fixture, request, root: fixture.nativeElement as HTMLElement };
   }

@@ -3,7 +3,7 @@ import { CurrencyPipe } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { InputTextModule } from 'primeng/inputtext';
 import { catchError, of } from 'rxjs';
-import { Catalog } from './catalog';
+import { Catalog } from '../catalog/catalog';
 
 @Component({
   imports: [CurrencyPipe, InputTextModule],

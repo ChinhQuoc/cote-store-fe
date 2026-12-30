@@ -11,15 +11,37 @@ npm ci
 npm start
 ```
 
-Open [localhost:4200](http://localhost:4200/). The heading should read **Hello, webapp**. Changes to the source trigger a rebuild. If the port is busy, run `npm start -- --port 4300`.
+Open [localhost:4200](http://localhost:4200/). Changes to the source trigger a rebuild. If the port is busy, run `npm start -- --port 4300`.
 
 HttpClient uses the local backend by default. An unavailable API displays a separate error.
+
+## Environments and API routing
+
+Import environment from src/environments/environment.ts. Angular file replacements select a profile. Shared browser settings live in [environment.common.ts](src/environments/environment.common.ts). Never store credentials in these files.
+
+| Profile | Serve | Build | Backend origin variable |
+| --- | --- | --- | --- |
+| Local | npm start | npm run build:local | COTE_API_TARGET_LOCAL |
+| Development | npm run start:dev | npm run build:dev | COTE_API_TARGET_DEV |
+| QA | npm run start:qa | npm run build:qa | COTE_API_TARGET_QA |
+| Staging | npm run start:staging | npm run build:staging | COTE_API_TARGET_STAGING |
+| Production | npm run start:prod | npm run build | COTE_API_TARGET_PROD |
+
+The CLI proxy entry points and the built Node SSR server share [proxy/config.js](proxy/config.js). Requests under /api/v1/ keep their path and query string. Set the origin before starting the server. Builds do not need a running backend. The profile variable takes priority over COTE_API_TARGET, which overrides all unconfigured profiles. Only local defaults to http://localhost:3000. Clear the generic override when switching environments.
+
+```powershell
+$env:COTE_API_TARGET_LOCAL = 'http://localhost:3001'
+npm start
+```
+
+Restart after changing variables. The start commands run Angular's development server for previews. For deployment, run the built Node server with the matching target variable or configure equivalent API routing on a reverse proxy for static hosting.
 
 ## Test and preview the production build
 
 ```sh
 npm test -- --watch=false
 npm run build
+# Set COTE_API_TARGET_PROD to the trusted API origin before starting SSR.
 npm run serve:ssr:webapp
 ```
 
@@ -37,7 +59,9 @@ For interactive testing use `npm test`. To rebuild development output without st
 | [app.routes.server.ts](src/app/app.routes.server.ts) | Rendering strategy for each route |
 | [app.config.ts](src/app/app.config.ts) | Router, hydration and event replay |
 | [server.ts](src/server.ts) | Express server for the compiled app |
-| [app.spec.ts](src/app/app.spec.ts) | HTTP, search, empty and error state tests |
+| [catalog.ts](src/app/module/catalog/catalog.ts) | Product API client |
+| [collection.ts](src/app/module/collection/collection.ts) | Collection view and search |
+| [collection.spec.ts](src/app/module/collection/collection.spec.ts) | HTTP, search, empty and error state tests |
 
 ## Rendering and deployment
 
@@ -49,4 +73,4 @@ The Dockerfile and Nginx configuration are empty placeholders. Use the Node prev
 
 The [Figma Make mockup](https://www.figma.com/make/CMctBoQ9wAxxGw43nRlGFL/Premium-Ecommerce-Website) covers home, product detail, cart, checkout and profile. The preview uses PrimeNG 21 with Aura, PrimeIcons, SCSS and locally bundled fonts. Fabric graphics and USD formatting are provisional. Prices come from the API.
 
-The Catalog service calls GET /api/v1/products. Override API_BASE in the application providers for a different API origin. Search currently filters the returned collection locally. Color and size selection and guest checkout are pending. When the API is ready, connect through NestJS using separate DEV and QA endpoints. Keep database credentials and other secrets out of browser code.
+The Catalog service calls GET /api/v1/products. Search currently filters the returned collection locally. Color and size selection and guest checkout are pending. Keep database credentials and other secrets out of browser code.

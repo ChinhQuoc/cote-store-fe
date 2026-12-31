@@ -1,0 +1,177 @@
+<div class="intro">
+  <small>CÔTE / PRODUCT STUDIO</small>
+  <h1>New product</h1>
+</div>
+@if (result(); as created) {
+  <section role="status">
+    <h2>{{ created.status === 'live' ? 'Product published' : 'Draft saved' }}</h2>
+    <p>{{ name }} · {{ created.variantCount }} SKU(s)</p>
+    <div class="actions">
+      @if (created.status === 'live') {
+        <a [href]="'/products/' + created.slug">View product</a>
+      }
+      <a href="/admin/products/new">Create another</a>
+    </div>
+  </section>
+} @else {
+  <form
+    ngNativeValidate
+    (submit)="$event.preventDefault(); save($event.submitter === publish ? 'live' : 'draft')"
+  >
+    <fieldset [disabled]="busy()">
+      <section>
+        <h2>Product details</h2>
+        <div class="pair">
+          <label
+            >Product name<input
+              required
+              maxlength="180"
+              name="name"
+              [ngModel]="name"
+              (ngModelChange)="rename($event)"
+              placeholder="Linen shirt"
+          /></label>
+          <label
+            >URL slug<input
+              required
+              maxlength="160"
+              pattern="[a-z0-9]+(-[a-z0-9]+)*"
+              name="slug"
+              [ngModel]="slug"
+              (ngModelChange)="changeSlug($event)"
+              placeholder="linen-shirt"
+          /></label>
+          <label>Brand<input name="brand" required maxlength="80" [(ngModel)]="brand" /></label>
+          <label
+            >Category<input name="category" required maxlength="80" [(ngModel)]="category"
+          /></label>
+        </div>
+        <p>Matching names reuse existing brands and categories. New names create them.</p>
+        <label
+          >Description<textarea
+            rows="3"
+            maxlength="5000"
+            name="description"
+            [(ngModel)]="description"
+          ></textarea>
+        </label>
+        <label
+          >Care instructions<textarea
+            rows="2"
+            maxlength="2000"
+            name="care"
+            [(ngModel)]="care"
+          ></textarea>
+        </label>
+      </section>
+      <section>
+        <h2>Photography</h2>
+        <p>
+          Up to three images, 15 MiB per file. The first image is the cover. Publishing requires a
+          photo.
+        </p>
+        <label class="picker"
+          >Select images<input
+            #files
+            type="file"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+            (change)="choose(files)"
+        /></label>
+        <div class="photos">
+          @for (photo of photos; track photo.url) {
+            <div>
+              <img [src]="photo.url" [alt]="photo.file.name" /><button
+                type="button"
+                (click)="remove($index)"
+              >
+                Remove
+              </button>
+            </div>
+          }
+        </div>
+      </section>
+      <section>
+        <h2>Variants & inventory</h2>
+        <p>
+          Separate options with commas. Leave both blank for one SKU. New combinations copy the
+          first row's prices and stock.
+        </p>
+        <div class="pair">
+          <label
+            >Colors<input
+              placeholder="Sand, Ink"
+              name="colors"
+              [(ngModel)]="colors"
+              (change)="generate()"
+          /></label>
+          <label
+            >Sizes<input
+              placeholder="S, M, L"
+              name="sizes"
+              [(ngModel)]="sizes"
+              (change)="generate()"
+          /></label>
+        </div>
+        <button type="button" (click)="generate()">Generate SKUs</button>
+        @for (row of variants; track row; let i = $index) {
+          <div class="variant">
+            <b
+              >{{ row.color || '' }} {{ row.size || '' }}
+              {{ !row.color && !row.size ? 'Standard' : '' }}</b
+            >
+            <label
+              >SKU<input
+                required
+                [name]="'sku' + i"
+                maxlength="80"
+                pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"
+                [(ngModel)]="row.sku"
+            /></label>
+            <label
+              >Price ($)<input
+                required
+                inputmode="decimal"
+                pattern="(0|[1-9][0-9]*)(\.[0-9]{1,2})?"
+                [name]="'price' + i"
+                [(ngModel)]="row.price"
+            /></label>
+            <label
+              >Original ($)<input
+                inputmode="decimal"
+                pattern="(0|[1-9][0-9]*)(\.[0-9]{1,2})?"
+                [name]="'original' + i"
+                [(ngModel)]="row.compareAt"
+            /></label>
+            <label
+              >Stock<input
+                required
+                type="number"
+                min="0"
+                step="1"
+                max="2147483647"
+                [name]="'stock' + i"
+                [(ngModel)]="row.stock"
+            /></label>
+          </div>
+        }
+      </section>
+      <section>
+        <h2>Save product</h2>
+        <p>
+          Drafts stay hidden from the collection. Publishing makes the product public immediately.
+        </p>
+        @if (error()) {
+          <p role="alert">{{ error() }}</p>
+        }
+        <div class="actions">
+          <button type="submit">Save draft</button
+          ><button #publish class="primary" type="submit">Publish product</button>
+        </div>
+        @if (busy()) {
+          <p role="status">Saving product…</p>
+        }
+      </section>
+    </fieldset>
+  </form>
+}

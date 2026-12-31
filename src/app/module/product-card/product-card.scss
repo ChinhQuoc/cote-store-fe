@@ -1,0 +1,82 @@
+small {
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+h3 {
+  font-family: var(--display);
+  font-weight: 500;
+  margin: 0.3rem 0;
+}
+article {
+  max-width: 30rem;
+}
+.fabric {
+  aspect-ratio: 4 / 5;
+  isolation: isolate;
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: var(--surface);
+    z-index: 1;
+  }
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--surface);
+  --cloth: #d7c4a8;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 12% -20% 15%;
+    transform: rotate(-28deg);
+    background:
+      repeating-linear-gradient(90deg, #0002, transparent 2px, #fff2 3px, transparent 5px),
+      linear-gradient(#fff2, transparent 60%, #0004 97%, #0008), var(--cloth);
+    border-radius: 1.5rem;
+    box-shadow: 0 8px 18px #21170d55;
+  }
+  &::after {
+    transform: translateY(-39%) rotate(-28deg);
+  }
+  span {
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.4rem 0.8rem;
+    background: var(--paper);
+    z-index: 1;
+    font-size: 0.8rem;
+  }
+}
+
+.product-link {
+  display: block;
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+.product-link:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.sale {
+  position: absolute;
+  top: 0.8rem;
+  left: 0.8rem;
+  padding: 0.4rem 0.7rem;
+  background: #70382a;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+s {
+  margin-left: 0.4rem;
+  color: var(--muted);
+}

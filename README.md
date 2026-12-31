@@ -1,6 +1,6 @@
 # Premium Ecommerce · Webapp
 
-Angular 21 storefront for Premium Ecommerce. The home route shows a searchable catalog from the NestJS API. Start the backend on localhost:3000 before opening the storefront.
+Angular 21 storefront for Premium Ecommerce. The home route combines the autumn campaign with a searchable catalog from the NestJS API. The editorial banner uses public/autumn.webp independently of product media. Start the backend on localhost:3000 before opening the storefront.
 
 ## Run locally
 
@@ -73,4 +73,14 @@ The Dockerfile and Nginx configuration are empty placeholders. Use the Node prev
 
 The [Figma Make mockup](https://www.figma.com/make/CMctBoQ9wAxxGw43nRlGFL/Premium-Ecommerce-Website) covers home, product detail, cart, checkout and profile. The preview uses PrimeNG 21 with Aura, PrimeIcons, SCSS and locally bundled fonts. Fabric graphics and USD formatting are provisional. Prices come from the API.
 
-The Catalog service calls GET /api/v1/products. Search currently filters the returned collection locally. Color and size selection and guest checkout are pending. Keep database credentials and other secrets out of browser code.
+The Catalog service loads the category buttons from GET /api/v1/categories and passes the selected slug to GET /api/v1/products. All clears the category filter. Search waits 300 ms after typing. The server filters by product or brand and availability, applies optional inclusive price bounds to the displayed SKU, then sorts and paginates the results. Each page requests 13 rows to show 12 products and detect a next page. Changing any filter returns to page one. Select a card to open the server-rendered /products/:slug route. Color changes preserve the current size when available and reset the gallery. Guest checkout is pending. Keep database credentials and other secrets out of browser code.
+
+## Product images
+
+The API supplies same-origin WebP URLs under /api/v1/images/. Cards render responsive 4:5 images with the first image prioritized. Missing images and load errors show the fabric swatch. Import product media using the backend CLI.
+
+## Create a product
+
+Start the backend using its local product creation instructions and run npm start in webapp. Open [New product](http://localhost:4200/admin/products/new) from the local footer. No key is required. Keep the proxy on a trusted local machine and point it to the local DEV backend.
+
+Enter a name, brand and category. Use comma-separated colors and sizes to generate up to 100 SKU combinations, or leave both blank for one SKU. Review the selling price, optional higher original price and initial stock per row. Photos are shared by all variants. Save draft keeps the item hidden. Publish product requires at least one image and links to the storefront after success. Draft editing is not available yet.

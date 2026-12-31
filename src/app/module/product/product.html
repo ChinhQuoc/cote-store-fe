@@ -1,0 +1,103 @@
+<nav aria-label="Breadcrumb">
+  <a href="/#collection">Collection</a> / {{ item()?.name || 'Product' }}
+</nav>
+@if (item(); as product) {
+  @if (selected(); as sku) {
+    <div class="layout">
+      <section aria-label="Product images">
+        <div class="photo" [style.--tone]="sku.swatch">
+          @if (sku.images[index()]; as image) {
+            <img
+              #main
+              [src]="image.large"
+              [alt]="image.alt || product.name"
+              width="1200"
+              height="1500"
+              fetchpriority="high"
+              (error)="main.hidden = true"
+              (load)="main.hidden = false"
+            />
+          } @else {
+            <span>{{ sku.color || product.brand }}</span>
+          }
+        </div>
+        @if (sku.images.length > 1) {
+          <div class="options">
+            @for (image of sku.images; track $index) {
+              <button
+                class="thumb"
+                [attr.aria-label]="'View image ' + ($index + 1)"
+                [attr.aria-pressed]="index() === $index"
+                (click)="index.set($index)"
+              >
+                <img [src]="image.thumbnail" alt="" width="64" height="80" />
+              </button>
+            }
+          </div>
+        }
+      </section>
+      <div class="info">
+        <small>{{ product.brand }}</small>
+        <h1>{{ product.name }}</h1>
+        <div class="price" aria-live="polite">
+          {{ sku.price | currency: 'USD' : 'symbol' : '1.0-2' }}
+          @if (sku.compareAt) {
+            <s>{{ sku.compareAt | currency: 'USD' : 'symbol' : '1.0-2' }}</s> <strong>Sale</strong>
+          }
+        </div>
+        @if (product.description) {
+          <p>{{ product.description }}</p>
+        }
+        @if (colors().length) {
+          <fieldset>
+            <legend>Color · {{ sku.color }}</legend>
+            <div class="options">
+              @for (option of colors(); track option.color) {
+                <button
+                  class="color"
+                  [attr.aria-pressed]="sku.color === option.color"
+                  (click)="chooseColor(option)"
+                >
+                  <i [style.background]="option.swatch"></i>{{ option.color }}
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+        @if (sizes().length) {
+          <fieldset>
+            <legend>Size</legend>
+            <div class="options">
+              @for (option of sizes(); track option.id) {
+                <button
+                  class="size"
+                  [disabled]="!option.available"
+                  [attr.aria-pressed]="sku.id === option.id"
+                  (click)="selected.set(option)"
+                >
+                  {{ option.size }}
+                </button>
+              }
+            </div>
+          </fieldset>
+        }
+        <p role="status">{{ sku.available ? 'In stock' : 'Sold out' }}</p>
+        <small>SKU · {{ sku.sku }}</small>
+        @if (product.care) {
+          <details>
+            <summary>Care instructions</summary>
+            <p>{{ product.care }}</p>
+          </details>
+        }
+      </div>
+    </div>
+  }
+} @else if (product() === 404) {
+  <h1>Product not found</h1>
+  <a href="/#collection">Return to collection</a>
+} @else if (product() === 503) {
+  <p role="alert">Unable to load this product.</p>
+  <a [href]="'/products/' + slugPath()">Retry</a>
+} @else {
+  <p role="status">Loading product…</p>
+}

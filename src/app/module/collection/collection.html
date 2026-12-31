@@ -1,0 +1,127 @@
+<div class="hero">
+  <img
+    src="/autumn.webp"
+    width="1672"
+    height="941"
+    fetchpriority="high"
+    alt="Model in a camel wool coat over a black turtleneck"
+  />
+  <div class="intro">
+    <p class="eyebrow">New arrivals &mdash; Autumn 2026</p>
+    <h1>Wear the<br /><em>exceptional.</em></h1>
+    <p>
+      Considered garments built to outlast trends. Sourced with intent, crafted without compromise.
+    </p>
+    <a href="#collection">Explore collection <i class="pi pi-arrow-down" aria-hidden="true"></i></a>
+  </div>
+</div>
+<div class="catalog" id="collection" tabindex="-1">
+  <header>
+    <div>
+      <small>CÔTE</small>
+      <h2>Collection</h2>
+    </div>
+    <label
+      ><i class="pi pi-search" aria-hidden="true"></i>
+      <input
+        pInputText
+        id="search"
+        type="search"
+        maxlength="100"
+        aria-label="Search by product or brand"
+        placeholder="Search by product or brand"
+        (input)="update({ q: $event.target.value.trim() }, true)"
+    /></label>
+  </header>
+  <div role="group" aria-label="Product categories" class="categories">
+    <button [attr.aria-pressed]="!filters().category" (click)="update({ category: '' })">
+      All
+    </button>
+    @for (category of categories(); track category.slug) {
+      <button
+        [attr.aria-pressed]="filters().category === category.slug"
+        (click)="update({ category: category.slug })"
+      >
+        {{ category.name }}
+      </button>
+    }
+    @if (categories() === null) {
+      <button (click)="reloadCategories.next()">Retry loading categories</button>
+    }
+  </div>
+  <div class="controls">
+    <label
+      ><input type="checkbox" (change)="update({ inStock: $event.target.checked })" /> In stock
+      only</label
+    >
+    <button
+      type="button"
+      [attr.aria-expanded]="showPrice()"
+      aria-controls="price-filter"
+      (click)="showPrice.set(!showPrice())"
+    >
+      Price {{ filters().minPrice || filters().maxPrice ? '· Filtered' : '' }}
+    </button>
+    <select aria-label="Sort products" #sort (change)="update({ sort: $any(sort.value) })">
+      <option value="featured">Featured</option>
+      <option value="newest">Newest</option>
+      <option value="price-asc">Price: low to high</option>
+      <option value="price-desc">Price: high to low</option>
+    </select>
+  </div>
+  <form
+    id="price-filter"
+    [hidden]="!showPrice()"
+    (submit)="$event.preventDefault(); applyPrice(low.value, high.value)"
+  >
+    <label
+      >Min ($)<input #low type="number" min="0" max="9999999999999999" step="0.01" placeholder="0"
+    /></label>
+    <label
+      >Max ($)<input
+        #high
+        type="number"
+        min="0"
+        max="9999999999999999"
+        step="0.01"
+        placeholder="Any"
+    /></label>
+    <button type="submit">Apply</button>
+    <button type="reset" (click)="applyPrice('', '')">Clear</button>
+    @if (priceError()) {
+      <span role="alert">Minimum price exceeds maximum price.</span>
+    }
+  </form>
+  @if (products() === undefined) {
+    <p role="status">Loading collection…</p>
+  } @else if (products() === null) {
+    <p role="alert">Unable to load this collection.</p>
+    <button (click)="page(0)">Retry</button>
+  } @else {
+    <section aria-label="Products" aria-live="polite">
+      @for (item of products()?.slice(0, pageSize); track item.slug; let first = $first) {
+        <app-product-card [product]="item" [first]="first" />
+      } @empty {
+        <p>
+          {{
+            filters().minPrice ||
+            filters().maxPrice ||
+            filters().category ||
+            filters().q ||
+            filters().inStock ||
+            filters().offset
+              ? 'No matching products.'
+              : 'No products published yet.'
+          }}
+        </p>
+      }
+    </section>
+    @if (filters().offset || (products()?.length ?? 0) > pageSize) {
+      <nav aria-label="Collection pages" class="controls">
+        <button (click)="page(-1)" [disabled]="!filters().offset">Previous</button>
+        <span>Page {{ filters().offset / pageSize + 1 }}</span>
+        <button (click)="page(1)" [disabled]="(products()?.length ?? 0) <= pageSize">Next</button>
+      </nav>
+    }
+  }
+</div>

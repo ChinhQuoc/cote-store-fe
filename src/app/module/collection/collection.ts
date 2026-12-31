@@ -1,65 +1,61 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { Component, inject, signal } from '@angular/core';
+import { ProductCard } from '../product-card/product-card';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { InputTextModule } from 'primeng/inputtext';
-import { catchError, of } from 'rxjs';
-import { Catalog } from '../catalog/catalog';
+import { catchError, of, startWith, Subject, switchMap, timer } from 'rxjs';
+import { Catalog, type CatalogQuery } from '../catalog/catalog';
 
 @Component({
-  imports: [CurrencyPipe, InputTextModule],
-  template: `
-    <header>
-      <div>
-        <small>CÔTE</small>
-        <h1>Collection</h1>
-      </div>
-      <label
-        ><i class="pi pi-search" aria-hidden="true"></i>
-        <input
-          pInputText
-          type="search"
-          aria-label="Search by product or brand"
-          placeholder="Search by product or brand"
-          (input)="query.set($event.target.value)"
-      /></label>
-    </header>
-    @if (products() === undefined) {
-      <p role="status">Loading collection…</p>
-    } @else if (products() === null) {
-      <p role="alert">Unable to load this collection.</p>
-    } @else {
-      <section aria-label="Products" aria-live="polite">
-        @for (item of results(); track item.slug) {
-          <article>
-            <div class="fabric" [style.--cloth]="item.swatch">
-              <span>{{ item.color }}</span>
-            </div>
-            <small>{{ item.brand }}</small>
-            <h2>{{ item.name }}</h2>
-            {{ item.price | currency: 'USD' : 'symbol' : '1.0-2' }}
-            @if (!item.available) {
-              · Sold out
-            }
-          </article>
-        } @empty {
-          <p>{{ products()?.length ? 'No matching products.' : 'No products published yet.' }}</p>
-        }
-      </section>
-    }
-  `,
+  imports: [ProductCard, InputTextModule],
+  templateUrl: './collection.html',
   styleUrl: './collection.scss',
 })
 export class Collection {
-  readonly query = signal('');
-  readonly products = toSignal(
-    inject(Catalog)
-      .list()
-      .pipe(catchError(() => of(null))),
-  );
-  readonly results = computed(() => {
-    const term = this.query().trim().toLowerCase();
-    return (this.products() ?? []).filter((product) =>
-      (product.name + ' ' + product.brand).toLowerCase().includes(term),
-    );
+  readonly showPrice = signal(false);
+  readonly priceError = signal(false);
+
+  applyPrice(minPrice: string, maxPrice: string) {
+    this.priceError.set(!!maxPrice && Number(minPrice) > Number(maxPrice));
+    if (!this.priceError()) this.update({ minPrice, maxPrice });
+  }
+
+  readonly pageSize = 12;
+  readonly filters = signal<CatalogQuery>({
+    category: '',
+    q: '',
+    sort: 'featured',
+    inStock: false,
+    offset: 0,
+    limit: this.pageSize + 1,
   });
+  private readonly catalog = inject(Catalog);
+  readonly reloadCategories = new Subject<void>();
+  readonly categories = toSignal(
+    this.reloadCategories.pipe(
+      startWith(undefined),
+      switchMap(() => this.catalog.categories().pipe(catchError(() => of(null)))),
+    ),
+  );
+  private readonly changes = new Subject<boolean>();
+  readonly products = toSignal(
+    this.changes.pipe(
+      startWith(false),
+      switchMap((debounce) =>
+        (debounce ? timer(300) : of(0)).pipe(
+          switchMap(() => this.catalog.list(this.filters())),
+          catchError(() => of(null)),
+          startWith(undefined),
+        ),
+      ),
+    ),
+  );
+
+  update(changes: Partial<CatalogQuery>, debounce = false) {
+    this.filters.update((current) => ({ ...current, offset: 0, ...changes }));
+    this.changes.next(debounce);
+  }
+
+  page(direction: number) {
+    this.update({ offset: this.filters().offset + direction * this.pageSize });
+  }
 }

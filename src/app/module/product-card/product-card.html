@@ -1,0 +1,37 @@
+@let item = product();
+<article>
+  <a class="product-link" [href]="'/products/' + encodeSlug(item.slug)">
+    <div class="fabric" [style.--cloth]="item.swatch">
+      @if (item.image; as image) {
+        <img
+          #cover
+          [src]="image.card"
+          [srcset]="image.thumbnail + ' 160w, ' + image.card + ' 480w, ' + image.large + ' 1200w'"
+          sizes="(max-width: 660px) 90vw, (max-width: 1010px) 44vw, (max-width: 1350px) 30vw, 300px"
+          width="480"
+          height="600"
+          [alt]="image.alt || item.name"
+          [attr.loading]="first() ? 'eager' : 'lazy'"
+          [attr.fetchpriority]="first() ? 'high' : 'auto'"
+          (error)="cover.hidden = true"
+          (load)="cover.hidden = false"
+        />
+      }
+      @if (item.color) {
+        <span>{{ item.color }}</span>
+      }
+    </div>
+    @if (item.compareAt) {
+      <strong class="sale">Sale</strong>
+    }
+    <small>{{ item.brand }}</small>
+    <h3>{{ item.name }}</h3>
+    {{ item.price | currency: 'USD' : 'symbol' : '1.0-2' }}
+    @if (item.compareAt) {
+      <s>{{ item.compareAt | currency: 'USD' : 'symbol' : '1.0-2' }}</s>
+    }
+    @if (!item.available) {
+      · Sold out
+    }
+  </a>
+</article>

@@ -1,2 +1,13 @@
-﻿<nav><a href="/">CÔTE</a> <span>Collection preview</span></nav>
+<nav #topBar id="top" aria-label="Main">
+  <a href="#collection">Collection</a>
+  <a class="brand" href="/" aria-label="CÔTE home">CÔTE</a>
+  <a href="#search"><i class="pi pi-search" aria-hidden="true"></i> Search</a>
+</nav>
 <main><router-outlet /></main>
+<footer>
+  <span>CÔTE</span>
+  @if (showProductCreator) {
+    <a href="/admin/products/new">New product</a>
+  }
+  <a href="#top" (click)="$event.preventDefault(); topBar.scrollIntoView()">Back to top &uarr;</a>
+</footer>

@@ -1,10 +1,13 @@
+import { createProxyMiddleware } from 'http-proxy-middleware';
+import createProxyConfig from '../proxy/config.js';
+import { environment } from './environments/environment';
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
   isMainModule,
   writeResponseToNodeResponse,
 } from '@angular/ssr/node';
-import express from 'express';
+import express, { type Router } from 'express';
 import { join } from 'node:path';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
@@ -12,17 +15,27 @@ const browserDistFolder = join(import.meta.dirname, '../browser');
 const app = express();
 const angularApp = new AngularNodeAppEngine({ allowedHosts: ['localhost', '127.0.0.1'] });
 
-/**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
- */
+// The built Node server does not run Angular CLI's dev proxy.
+function createApiRouter() {
+  const router = express.Router();
+  for (const [pattern, options] of Object.entries(createProxyConfig(environment.name))) {
+    const route = new RegExp(pattern);
+    router.use(
+      createProxyMiddleware({
+        ...options,
+        pathFilter: (path) => route.test(path),
+      }),
+    );
+  }
+  return router;
+}
+
+// Angular imports this entry point during route extraction without a running API.
+let apiRouter: Router | undefined;
+app.use((req, res, next) => {
+  apiRouter ??= createApiRouter();
+  apiRouter(req, res, next);
+});
 
 /**
  * Serve static files from /browser
@@ -41,9 +54,7 @@ app.use(
 app.use((req, res, next) => {
   angularApp
     .handle(req)
-    .then((response) =>
-      response ? writeResponseToNodeResponse(response, res) : next(),
-    )
+    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
     .catch(next);
 });
 
@@ -52,6 +63,7 @@ app.use((req, res, next) => {
  * The server listens on the port defined by the `PORT` environment variable, or defaults to 4000.
  */
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
+  apiRouter = createApiRouter();
   const port = process.env['PORT'] || 4000;
   app.listen(port, (error) => {
     if (error) {
